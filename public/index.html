@@ -1335,6 +1335,85 @@
     </div>
   </div>
 
+  <!-- Modal: Estação IoT / Digital Twin (Provisionamento e x-station-key) -->
+  <div id="modalEstacaoIot"
+    class="modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4 overflow-y-auto"
+    style="display: none;">
+    <div
+      class="modal-content bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 w-full max-w-lg shadow-2xl transition-colors">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-bold font-heading text-cyan-800 dark:text-cyan-400 flex items-center gap-2">
+          <i class="fa-solid fa-satellite-dish text-cyan-600"></i> Estação IoT / Digital Twin
+        </h3>
+        <button type="button" onclick="fecharModal('modalEstacaoIot')"
+          class="text-slate-400 hover:text-red-500 text-lg">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">
+        Propriedade: <strong id="iotStationPropName" class="text-slate-700 dark:text-slate-200">--</strong>
+      </p>
+
+      <div id="iotStationLoading" class="py-6 text-center text-xs text-slate-400">
+        <i class="fa-solid fa-circle-notch fa-spin text-cyan-500 mr-1"></i> Consultando estações vinculadas...
+      </div>
+
+      <!-- Estação já cadastrada -->
+      <div id="iotStationExisting" class="hidden space-y-3 mb-4">
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-800 dark:text-emerald-300" id="iotExistingName">--</span>
+            <span class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300" id="iotExistingId">--</span>
+          </div>
+          <div class="text-slate-600 dark:text-slate-400" id="iotExistingMeta">--</div>
+        </div>
+        <button type="button" id="btnRegenerateStationKey" onclick="regenerarChaveEstacaoIot()"
+          class="w-full py-2 px-3 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-key"></i> Gerar Nova Chave (x-station-key) para o Wokwi
+        </button>
+      </div>
+
+      <!-- Formulário de cadastro (quando ainda não existe estação) -->
+      <form id="formCreateIotStation" onsubmit="salvarEstacaoIot(event)" class="hidden space-y-3">
+        <input type="hidden" id="iotPropertyId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">ID da Estação (MQTT / Wokwi):</label>
+            <input type="text" id="iotStationIdentifier" value="climasafra-01" required pattern="[A-Za-z0-9_-]{3,50}"
+              class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-cyan-600 text-xs font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1 text-slate-700 dark:text-slate-300">Nome da Estação:</label>
+            <input type="text" id="iotStationName" value="Estação Digital Twin (Wokwi)" required
+              class="w-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 rounded-xl p-2.5 outline-none focus:ring-2 focus:ring-cyan-600 text-xs" />
+          </div>
+        </div>
+        <button type="submit" id="btnCreateIotStation"
+          class="w-full py-2.5 px-4 bg-gradient-to-r from-emerald-600 to-cyan-600 hover:from-emerald-700 hover:to-cyan-700 text-white rounded-xl text-xs font-bold transition shadow-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-plus"></i> Provisionar Estação e Gerar Chave Wokwi
+        </button>
+      </form>
+
+      <!-- Credenciais geradas prontas para colar no sketch.ino -->
+      <div id="iotCredentialsBox" class="hidden mt-4 space-y-2.5">
+        <div class="p-3 rounded-xl bg-slate-950 border border-cyan-500/40">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold text-cyan-400">Cole estas 3 linhas no topo do sketch.ino (Wokwi):</span>
+            <button type="button" onclick="copiarSnippetWokwi()"
+              class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white transition">
+              <i class="fa-solid fa-copy mr-1"></i>Copiar
+            </button>
+          </div>
+          <pre id="iotWokwiSnippet" class="text-[11px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all"></pre>
+        </div>
+        <p class="text-[11px] text-amber-600 dark:text-amber-400">
+          <i class="fa-solid fa-triangle-exclamation mr-1"></i>Guarde esta chave: por segurança ela não volta a ser exibida (você pode regenerar outra quando precisar).
+        </p>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Painel Técnico de Acompanhamento Fenológico & Gráficos Hídricos (15d passados + 7d futuros) -->
   <div id="modalTechnicalPanel"
     class="modal fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto"
@@ -1549,7 +1628,7 @@
   <!-- Lógica da Aplicação -->
   <script type="module" src="/js/bootstrap.js"></script>
   <script>
-    const API_URL = 'http://localhost:3333/v1';
+    const API_URL = `${window.location.origin}/v1`;
 
     function getApiClient() {
       const client = window.ClimaSafra?.api?.request;
@@ -2407,6 +2486,10 @@
                 <button onclick="abrirModalRelatorioDiario('${p.id}')"
                   class="w-full py-2 px-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700">
                   <i class="fa-solid fa-file-invoice"></i> Boletim Agroclimático & Envio
+                </button>
+                <button onclick="abrirModalEstacaoIot('${p.id}')"
+                  class="w-full py-2 px-3 bg-cyan-50 dark:bg-cyan-950/30 hover:bg-cyan-100 dark:hover:bg-cyan-900/40 text-cyan-800 dark:text-cyan-300 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 border border-cyan-200 dark:border-cyan-800/60">
+                  <i class="fa-solid fa-satellite-dish"></i> Estação IoT / Digital Twin
                 </button>
                 <button onclick="focarNoMapa(${p.latitude}, ${p.longitude}, '${p.nome.replace(/'/g, "\\'")}')"
                   class="w-full py-2 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition flex items-center justify-center gap-2">
@@ -4149,6 +4232,159 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-envelope"></i> Disparar E-mail';
+      }
+    }
+
+    // =========================================================================
+    //  ESTAÇÃO IoT / DIGITAL TWIN (Provisionamento & Snippet Wokwi)
+    // =========================================================================
+    let currentIotProperty = null;
+    let currentIotStation = null;
+
+    function exibirSnippetWokwi(stationId, apiKey) {
+      const endpoint = `${window.location.origin}/v1/telemetry/ingest`;
+      const snippet = [
+        `const char* STATION_ID       = "${stationId}";`,
+        `const bool  ENABLE_HTTP_POST = true;`,
+        `const char* API_ENDPOINT     = "${endpoint}";`,
+        `const char* API_STATION_KEY  = "${apiKey}";`,
+      ].join('\n');
+      document.getElementById('iotWokwiSnippet').textContent = snippet;
+      document.getElementById('iotCredentialsBox').classList.remove('hidden');
+    }
+
+    async function abrirModalEstacaoIot(propertyId) {
+      const prop = (appState.properties || []).find((p) => p.id === propertyId);
+      if (!prop) return;
+      currentIotProperty = prop;
+      currentIotStation = null;
+
+      document.getElementById('iotStationPropName').textContent = `${prop.nome} (${prop.cidade || ''}${prop.estado ? '/' + prop.estado : ''})`;
+      document.getElementById('iotPropertyId').value = prop.id;
+      document.getElementById('iotStationLoading').classList.remove('hidden');
+      document.getElementById('iotStationExisting').classList.add('hidden');
+      document.getElementById('formCreateIotStation').classList.add('hidden');
+      document.getElementById('iotCredentialsBox').classList.add('hidden');
+
+      abrirModal('modalEstacaoIot');
+
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_URL}/stations/property/${prop.id}`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        const stations = Array.isArray(data) ? data : (data.estacoes || data.data || []);
+
+        document.getElementById('iotStationLoading').classList.add('hidden');
+
+        if (stations.length > 0) {
+          const st = stations[0];
+          currentIotStation = st;
+          document.getElementById('iotExistingName').textContent = st.nome;
+          document.getElementById('iotExistingId').textContent = st.identificador;
+          const totalLeituras = st._count?.leituras ?? 0;
+          const ultimo = st.ultimoContato
+            ? new Date(st.ultimoContato).toLocaleString('pt-BR')
+            : 'Aguardando primeira telemetria do Wokwi';
+          document.getElementById('iotExistingMeta').textContent = `Leituras recebidas: ${totalLeituras} • Último contato: ${ultimo}`;
+          document.getElementById('iotStationExisting').classList.remove('hidden');
+        } else {
+          document.getElementById('formCreateIotStation').classList.remove('hidden');
+        }
+      } catch (err) {
+        document.getElementById('iotStationLoading').classList.add('hidden');
+        document.getElementById('formCreateIotStation').classList.remove('hidden');
+        showToast('Não foi possível consultar estações existentes.', 'error');
+      }
+    }
+
+    async function salvarEstacaoIot(event) {
+      event.preventDefault();
+      if (!currentIotProperty) return;
+
+      const btn = document.getElementById('btnCreateIotStation');
+      const identificador = document.getElementById('iotStationIdentifier').value.trim();
+      const nome = document.getElementById('iotStationName').value.trim();
+      const token = localStorage.getItem('token');
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Provisionando...';
+
+        const res = await fetch(`${API_URL}/stations`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            identificador,
+            nome,
+            modelo: 'ESP32-DevKit-v4-DigitalTwin',
+            propriedadeId: currentIotProperty.id,
+            latitude: Number(currentIotProperty.latitude),
+            longitude: Number(currentIotProperty.longitude),
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.erro || 'Falha ao provisionar estação IoT');
+        }
+
+        currentIotStation = data.estacao;
+        document.getElementById('formCreateIotStation').classList.add('hidden');
+        document.getElementById('iotExistingName').textContent = data.estacao.nome;
+        document.getElementById('iotExistingId').textContent = data.estacao.identificador;
+        document.getElementById('iotExistingMeta').textContent = 'Estação provisionada! Cole as credenciais abaixo no Wokwi.';
+        document.getElementById('iotStationExisting').classList.remove('hidden');
+
+        exibirSnippetWokwi(data.estacao.identificador, data.apiKey);
+        showToast('Estação IoT provisionada! Copie a chave para o Wokwi.', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-plus"></i> Provisionar Estação e Gerar Chave Wokwi';
+      }
+    }
+
+    async function regenerarChaveEstacaoIot() {
+      if (!currentIotStation) return;
+      const btn = document.getElementById('btnRegenerateStationKey');
+      const token = localStorage.getItem('token');
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Gerando nova chave...';
+
+        const res = await fetch(`${API_URL}/stations/${currentIotStation.id}/regenerate-key`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.erro || 'Falha ao gerar nova chave');
+        }
+
+        exibirSnippetWokwi(data.identificador || currentIotStation.identificador, data.apiKey);
+        showToast('Nova x-station-key gerada com sucesso!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-key"></i> Gerar Nova Chave (x-station-key) para o Wokwi';
+      }
+    }
+
+    async function copiarSnippetWokwi() {
+      const text = document.getElementById('iotWokwiSnippet').textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Configuração copiada! Cole no topo do sketch.ino no Wokwi.', 'success');
+      } catch {
+        showToast('Selecione e copie o bloco manualmente.', 'info');
       }
     }
 

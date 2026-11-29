@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "prisma generate && tsc",
+    "postinstall": "prisma generate",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "node dist/server.js"
   },
   "dependencies": {
