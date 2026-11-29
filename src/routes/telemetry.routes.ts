@@ -11,6 +11,9 @@ telemetryRoutes.post('/ingest', (req, res) => controller.ingest(req, res));
 // 2. Rota de consulta do histórico / série temporal (protegida por JWT do produtor/técnico)
 telemetryRoutes.get('/station/:stationId', authMiddleware, (req, res) => controller.listByStation(req, res));
 
+// 2.1 Limpar leituras meteorológicas da estação (mantém a estação e a x-station-key)
+telemetryRoutes.delete('/station/:stationId/readings', authMiddleware, (req, res) => controller.clearByStation(req, res));
+
 // 3. Sincronização manual de snapshots futuros do Open-Meteo (protegida por JWT)
 telemetryRoutes.post('/snapshots/sync', authMiddleware, (req, res) => controller.syncSnapshots(req, res));
 

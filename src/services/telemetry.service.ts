@@ -163,4 +163,36 @@ export class TelemetryService {
       leituras,
     };
   }
+
+  /**
+   * 3. Limpar todas as leituras meteorológicas de uma estação (mantendo a estação e sua x-station-key)
+   */
+  async clearStationReadings(estacaoId: string, usuarioId: string) {
+    const estacao = await prisma.estacaoMeteorologica.findFirst({
+      where: {
+        id: estacaoId,
+        propriedade: { usuarioId },
+      },
+      select: { id: true, identificador: true, nome: true },
+    });
+
+    if (!estacao) {
+      throw new Error('ESTACAO_NAO_ENCONTRADA');
+    }
+
+    const removidas = await prisma.leituraMeteorologica.deleteMany({
+      where: { estacaoId: estacao.id },
+    });
+
+    await prisma.estacaoMeteorologica.update({
+      where: { id: estacao.id },
+      data: { ultimoContato: null },
+    });
+
+    return {
+      status: 'LEITURAS_REMOVIDAS',
+      estacao,
+      leiturasRemovidas: removidas.count,
+    };
+  }
 }

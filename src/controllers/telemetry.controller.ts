@@ -72,6 +72,22 @@ export class TelemetryController {
     }
   }
 
+  // DELETE /v1/telemetry/station/:stationId/readings (Limpa série temporal da estação mantendo a x-station-key)
+  async clearByStation(req: Request, res: Response) {
+    try {
+      const usuarioId = (req as any).user.id as string;
+      const stationId = req.params.stationId as string;
+
+      const resultado = await telemetryService.clearStationReadings(stationId, usuarioId);
+      return res.status(200).json(resultado);
+    } catch (error: any) {
+      if (error.message === 'ESTACAO_NAO_ENCONTRADA') {
+        return res.status(404).json({ erro: 'Estação meteorológica não encontrada ou não pertence às suas propriedades' });
+      }
+      return res.status(500).json({ erro: 'Erro interno ao limpar leituras da estação' });
+    }
+  }
+
   // POST /v1/telemetry/snapshots/sync (Sincroniza snapshots futuros do Open-Meteo para estações do usuário)
   async syncSnapshots(req: Request, res: Response) {
     try {

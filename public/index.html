@@ -1372,6 +1372,10 @@
           class="w-full py-2 px-3 bg-amber-50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-key"></i> Gerar Nova Chave (x-station-key) para o Wokwi
         </button>
+        <button type="button" id="btnClearStationReadings" onclick="limparLeiturasEstacaoIot()"
+          class="w-full py-2 px-3 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800/60 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-broom"></i> Limpar Leituras Meteorológicas da Estação
+        </button>
       </div>
 
       <!-- Formulário de cadastro (quando ainda não existe estação) -->
@@ -4375,6 +4379,38 @@
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-key"></i> Gerar Nova Chave (x-station-key) para o Wokwi';
+      }
+    }
+
+    async function limparLeiturasEstacaoIot() {
+      if (!currentIotStation) return;
+      const btn = document.getElementById('btnClearStationReadings');
+      const token = localStorage.getItem('token');
+
+      try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Limpando leituras...';
+
+        const res = await fetch(`${API_URL}/telemetry/station/${currentIotStation.id}/readings`, {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.erro || 'Falha ao limpar leituras da estação');
+        }
+
+        document.getElementById('iotExistingMeta').textContent = 'Leituras recebidas: 0 • Último contato: Aguardando primeira telemetria do Wokwi';
+        showToast(`${data.leiturasRemovidas ?? 0} leituras meteorológicas removidas!`, 'success');
+
+        if (currentIotProperty && typeof carregarJanelasOperacionais === 'function') {
+          carregarJanelasOperacionais(currentIotProperty.id);
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-broom"></i> Limpar Leituras Meteorológicas da Estação';
       }
     }
 
